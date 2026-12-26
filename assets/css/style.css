@@ -106,10 +106,14 @@ h1 {
 .reveal:nth-child(4) { animation-delay: .36s; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .nav { flex-wrap: wrap; gap: 4px 20px; }
-  .nav-links { gap: 20px; margin-left: auto; }
+  .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 0 20px; margin-left: auto; }
   .nav-link { white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  .hero { padding-top: 160px; }
   h1 br { display: none; }
   .brand img { height: 31px; }
   .mark { width: 120vw; right: -40vw; top: 30%; }
