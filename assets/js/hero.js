@@ -1,14 +1,12 @@
 // Primeira dobra: rede de pontos (as empresas do grupo) que reage ao mouse,
-// brilho que segue o cursor, leve inclinação 3D do texto e CTA magnético.
+// brilho que segue o cursor e leve inclinação 3D do texto.
 (function () {
   var hero = document.getElementById('hero');
   var canvas = document.getElementById('field');
   var ctx = canvas.getContext('2d');
   var tilt = document.getElementById('tilt');
   var mark = document.getElementById('mark');
-  var cta = document.getElementById('cta');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(pointer: fine)').matches;
 
   var W = 0, H = 0, dpr = 1, nodes = [];
   var mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
@@ -109,18 +107,6 @@
     norm.tx = (mouse.tx / r.width) * 2 - 1; norm.ty = (mouse.ty / r.height) * 2 - 1;
   });
   hero.addEventListener('pointerleave', function () { mouse.active = false; norm.tx = 0; norm.ty = 0; });
-
-  // CTA magnético: puxa o botão em direção ao cursor quando ele se aproxima
-  if (finePointer && !reduce) {
-    window.addEventListener('pointermove', function (e) {
-      var r = cta.getBoundingClientRect();
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var dx = e.clientX - cx, dy = e.clientY - cy;
-      var reach = Math.max(r.width, r.height) * 0.9;
-      if (Math.abs(dx) < reach && Math.abs(dy) < reach) cta.style.transform = 'translate(' + dx * 0.18 + 'px,' + dy * 0.28 + 'px)';
-      else cta.style.transform = '';
-    });
-  }
 
   window.addEventListener('resize', resize);
   resize();
