@@ -33,25 +33,15 @@
 
   function mandar(m) { return !!(canal && dentro && canal.mandar(m)); }
 
-  async function conectar() {
+  // A ligação com a TV abre logo; a chave dos avisos vem em paralelo, sem atrasar a fila.
+  function conectar() {
     clearTimeout(religar);
-    if (!nome || !Inicio.sala || semSala || canal || ligando) return;
-    ligando = true;
-    let r;
-    try { r = await Canal.chamar('chave', { sala: Inicio.sala }); } catch { r = null; }
-    ligando = false;
-    if (!r) { desenharFaixa(); religar = setTimeout(conectar, Math.min(15000, 1000 * 1.6 ** tentativas++)); return; }
-    if (r.status === 404 || r.status === 400) {
-      semSala = true;
-      mostrarEntrada('Essa sala não está aberta. Escaneie de novo o QR Code da TV.', true);
-      return;
-    }
-    if (!r.publica) { religar = setTimeout(conectar, Math.min(15000, 1000 * 1.6 ** tentativas++)); return; }
-    tentativas = 0;
-    chaveAvisos = r.publica;
-    avisos = ler('avisos-' + Inicio.sala) === chaveAvisos && permissao() === 'granted' ? 'sim' : 'nao';
-    if (permissao() === 'granted') inscrever().catch(() => {});
-    convites();
+    if (!nome || !Inicio.sala || semSala) return;
+    if (!canal) abrirCanal();
+    if (!chaveAvisos) buscarChave();
+  }
+
+  function abrirCanal() {
     canal = Canal.abrir(Inicio.sala, 'celular', {
       recebe: receber,
       presenca: lista => { programa = lista.some(p => p.papel === 'programa'); desenharFaixa(); },
@@ -64,19 +54,44 @@
         }
         desenharFaixa();
         convites();
-      }
+      },
+      falhou: () => { if (Date.now() - ultimaVolta > 3000) reconectar(); }
     });
   }
 
+  async function buscarChave() {
+    if (ligando) return;
+    ligando = true;
+    let r;
+    try { r = await Canal.chamar('chave', { sala: Inicio.sala }); } catch { r = null; }
+    ligando = false;
+    if (r && (r.status === 404 || r.status === 400)) {
+      semSala = true;
+      if (canal) { canal.fechar(); canal = null; dentro = false; }
+      mostrarEntrada('Essa sala não está aberta. Escaneie de novo o QR Code da TV.', true);
+      return;
+    }
+    if (!r || !r.publica) { religar = setTimeout(buscarChave, Math.min(15000, 1000 * 1.6 ** tentativas++)); return; }
+    tentativas = 0;
+    chaveAvisos = r.publica;
+    avisos = ler('avisos-' + Inicio.sala) === chaveAvisos && permissao() === 'granted' ? 'sim' : 'nao';
+    if (permissao() === 'granted') inscrever().catch(() => {});
+    convites();
+  }
+
+  let ultimaVolta = 0;
   function reconectar() {
     if (canal) { canal.fechar(); canal = null; dentro = false; }
-    tentativas = 0;
+    ultimaVolta = Date.now();
     conectar();
   }
 
+  // Com a tela apagada ou o app em segundo plano, o celular costuma derrubar a ligação sem avisar.
+  // Ao voltar, a ligação é refeita, para o pedido não cair numa ligação morta.
+  let escondido = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
-    if (!dentro) reconectar(); else mandar({ t: 'ola' });
+    if (document.hidden) { escondido = Date.now(); return; }
+    if (!dentro || Date.now() - escondido > 4000) reconectar(); else mandar({ t: 'ola' });
   });
   addEventListener('online', () => { if (!dentro) reconectar(); });
 
@@ -116,7 +131,7 @@
     if (!novo) { $('erroEntrada').textContent = 'Escreva seu nome. Ele aparece na TV quando chegar a sua vez.'; $('nome').focus(); return; }
     nome = novo;
     gravar('nome', nome);
-    if (semSala) { semSala = false; recebido = false; reconectar(); }
+    if (semSala) { semSala = false; recebido = false; chaveAvisos = ''; reconectar(); }
     mostrarApp();
   };
   $('trocarNome').onclick = () => mostrarEntrada();
@@ -272,12 +287,14 @@
     m.ass = await eu.assinar(['pedir', Inicio.sala, pedido, nome, qual]);
     if (enviando !== meu) return;
     mandar(m);
+    // A TV responde em menos de um segundo. Sem resposta, o pedido vai de novo a cada 2 segundos;
+    // a TV reconhece o mesmo pedido e não duplica na fila.
     const insistir = n => setTimeout(() => {
       if (enviando !== meu) return;
-      if (n) { mandar(m); insistir(n - 1); return; }
+      if (n) { if (n === 6) reconectar(); else mandar(m); insistir(n - 1); return; }
       falhar('O karaokê não respondeu. Confira a aba Fila antes de tentar de novo.');
-    }, 6000);
-    insistir(2);
+    }, 2000);
+    insistir(7);
   };
 
   function falhar(motivo) {

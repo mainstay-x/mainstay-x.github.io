@@ -12,16 +12,18 @@ window.Canal = (() => {
   function supa() {
     cliente ||= window.supabase.createClient(URL_SUPA, CHAVE_PUBLICA, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      realtime: { params: { eventsPerSecond: 30 } }
+      // Batida curta: uma ligação morta é percebida em segundos. No programa da TV, a batida roda
+      // num Worker, que o navegador não freia quando a janela fica atrás de outra.
+      realtime: { params: { eventsPerSecond: 30 }, heartbeatIntervalMs: 12000, worker: 'PEDIDOS_URL' in window && typeof Worker === 'function' }
     });
     return cliente;
   }
 
   // Abre a sala. papel: 'programa' ou 'celular'. Recebe: o que chega do outro lado.
-  function abrir(sala, papel, { recebe, presenca, situacao }) {
+  function abrir(sala, papel, { recebe, presenca, situacao, falhou }) {
     const eu = papel === 'programa' ? 'prog' : 'cel', deles = papel === 'programa' ? 'cel' : 'prog';
     const marca = { papel, desde: Date.now(), id: b64(crypto.getRandomValues(new Uint8Array(9))) };
-    const canal = supa().channel('karaoke:' + sala, { config: { broadcast: { self: false, ack: false }, presence: { key: marca.id } } });
+    const canal = supa().channel('karaoke:' + sala, { config: { broadcast: { self: false, ack: true }, presence: { key: marca.id } } });
     let ligado = false;
     canal.on('broadcast', { event: deles }, ({ payload }) => { if (payload && typeof payload === 'object') recebe(payload); });
     canal.on('presence', { event: 'sync' }, () => presenca && presenca(Object.values(canal.presenceState()).flat(), marca));
@@ -35,7 +37,10 @@ window.Canal = (() => {
       get ligado() { return ligado; },
       mandar(m) {
         if (!ligado) return false;
-        canal.send({ type: 'broadcast', event: eu, payload: m }).catch(() => {});
+        // Com confirmação do servidor: se a mensagem não chegou, a ligação é refeita na hora.
+        canal.send({ type: 'broadcast', event: eu, payload: m }, { timeout: 4000 })
+          .then(r => { if (r !== 'ok' && ligado) falhou && falhou(r); })
+          .catch(() => { if (ligado) falhou && falhou('erro'); });
         return true;
       },
       fechar() { ligado = false; supa().removeChannel(canal); }
