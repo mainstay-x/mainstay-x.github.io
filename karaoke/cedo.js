@@ -5,6 +5,20 @@
   const url = new URL(location.href), limpa = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const codigo = s => /^[A-HJ-NP-Z2-9]{6}$/.test(s) ? s : '';
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // A logo e as cores "anoitecem" às 18h de 31/12 (horário de Brasília).
+  const ANOITECE = Date.UTC(2026, 11, 31, 21, 0, 0);
+  const tema = () => {
+    const dia = Date.now() < ANOITECE;
+    document.documentElement.classList.toggle('dia', dia);
+    const cor = document.querySelector('meta[name=theme-color]');
+    if (cor) cor.content = dia ? '#fdf7ee' : '#03040a';
+    return dia;
+  };
+  if (tema()) {
+    const espera = setInterval(() => { if (!tema()) clearInterval(espera); }, 30000);
+    document.addEventListener('visibilitychange', tema);
+  }
   const CHAVE = /^[\w-]{43}\.[\w-]{43}\.[\w-]{43}$/;
 
   // No iPhone, o ícone da Tela de Início abre com armazenamento próprio. Por isso o endereço

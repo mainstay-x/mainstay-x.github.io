@@ -1,6 +1,6 @@
-const GUARDA = 'karaoke-3';
+const GUARDA = 'karaoke-4';
 const BASE = new URL('./', self.location).pathname;
-const ARQUIVOS = ['', 'cedo.js', 'catalogo.js', 'app.js', 'canal.js', 'supabase.js', 'estilo.css', 'unbounded.woff2', 'instrument-sans.woff2', 'icone-192.png'].map(a => BASE + a);
+const ARQUIVOS = ['', 'cedo.js', 'catalogo.js', 'app.js', 'canal.js', 'supabase.js', 'estilo.css', 'unbounded.woff2', 'instrument-sans.woff2', 'icone-192.png', 'logo-noite.jpg', 'logo-dia.jpg'].map(a => BASE + a);
 
 self.addEventListener('install', e => {
   self.skipWaiting();
