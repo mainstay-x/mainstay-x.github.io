@@ -23,8 +23,11 @@
 
   // No iPhone, o ícone da Tela de Início abre com armazenamento próprio. Por isso o endereço
   // leva a sala, o nome e a chave do celular: o app instalado continua sendo a mesma pessoa.
+  // Só o ícone da Tela de Início usa esses dados. Um link repassado para outro celular abre no
+  // navegador e é ignorado: lá a pessoa vê a tela inicial e digita o próprio nome.
+  const INSTALADO = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const vinda = url.searchParams.get('k') || '';
-  if (CHAVE.test(vinda) && vinda !== ler('chave')) { gravar('chave', vinda); if (url.searchParams.get('n')) gravar('nome', url.searchParams.get('n').slice(0, 40)); }
+  if (INSTALADO && CHAVE.test(vinda) && vinda !== ler('chave')) { gravar('chave', vinda); if (url.searchParams.get('n')) gravar('nome', url.searchParams.get('n').slice(0, 40)); }
 
   const Inicio = window.Inicio = {
     sala: codigo(limpa(url.searchParams.get('s'))) || codigo(ler('sala')),
@@ -43,7 +46,7 @@
       const e = new URL(location.href);
       e.search = '';
       if (Inicio.sala) e.searchParams.set('s', Inicio.sala);
-      if (IOS && Inicio.chave) { e.searchParams.set('k', Inicio.chave); if (ler('nome')) e.searchParams.set('n', ler('nome')); }
+      if (IOS && !INSTALADO && Inicio.chave) { e.searchParams.set('k', Inicio.chave); if (ler('nome')) e.searchParams.set('n', ler('nome')); }
       history.replaceState(null, '', e);
     }
   };
