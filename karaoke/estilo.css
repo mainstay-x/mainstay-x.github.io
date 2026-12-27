@@ -27,6 +27,8 @@ input::placeholder{color:#8a91a8}
 .entrada form{display:grid;gap:1.1rem;width:100%;max-width:26rem;margin:auto}
 .entrada h1{font-size:clamp(2.6rem,14vw,4rem)}
 .entrada form>p:not(.erro){margin-top:-.6rem;font-size:1.15rem}
+#campoSala{display:grid;gap:.8rem}
+.escaneie{font-size:1.2rem;font-weight:700;color:var(--luz)}
 #codigo{font:700 1.4rem var(--titulo);letter-spacing:.12em;text-transform:uppercase}
 
 .app{max-width:40rem;margin:auto;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}

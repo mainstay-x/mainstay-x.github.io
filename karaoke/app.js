@@ -43,7 +43,7 @@
     if (!r) { desenharFaixa(); religar = setTimeout(conectar, Math.min(15000, 1000 * 1.6 ** tentativas++)); return; }
     if (r.status === 404 || r.status === 400) {
       semSala = true;
-      mostrarEntrada('Essa sala não está aberta. Leia de novo o QR code da TV ou confira o código.', true);
+      mostrarEntrada('Essa sala não está aberta. Escaneie de novo o QR Code da TV.', true);
       return;
     }
     if (!r.publica) { religar = setTimeout(conectar, Math.min(15000, 1000 * 1.6 ** tentativas++)); return; }
@@ -112,7 +112,7 @@
   $('formEntrada').onsubmit = e => {
     e.preventDefault();
     const novo = $('nome').value.trim().slice(0, 40);
-    if (!$('campoSala').hidden && !Inicio.entrarNa($('codigo').value)) { $('erroEntrada').textContent = 'O código tem 6 letras e números. Ele aparece na TV.'; $('codigo').focus(); return; }
+    if (!$('campoSala').hidden && !Inicio.entrarNa($('codigo').value)) { $('erroEntrada').textContent = 'Escaneie o QR Code da TV. O código tem 6 letras e números e fica embaixo dele.'; $('codigo').focus(); return; }
     if (!novo) { $('erroEntrada').textContent = 'Escreva seu nome. Ele aparece na TV quando chegar a sua vez.'; $('nome').focus(); return; }
     nome = novo;
     gravar('nome', nome);

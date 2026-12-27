@@ -21,9 +21,12 @@
   <form id="formEntrada">
     <h1>Karaokê</h1>
     <p>Escolha sua música e entre na fila.</p>
-    <label id="campoSala" hidden>Código que aparece na TV
-      <input id="codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" enterkeyhint="next">
-    </label>
+    <div id="campoSala" class="sala" hidden>
+      <p class="escaneie">Escaneie o QR Code da TV com a câmera do celular.</p>
+      <label>Não deu para escanear? Digite o código que aparece embaixo do QR Code
+        <input id="codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" enterkeyhint="next">
+      </label>
+    </div>
     <label>Seu nome
       <input id="nome" type="text" autocomplete="given-name" maxlength="40" enterkeyhint="go">
     </label>
