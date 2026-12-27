@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaokê</title>
+<meta name="description" content="Escolha sua música e entre na fila do karaokê.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08090f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karaokê">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="estilo.css">
+<script src="cedo.js"></script>
+</head>
+<body>
+<section id="entrada" class="entrada" hidden>
+  <form id="formEntrada">
+    <h1>Karaokê</h1>
+    <p>Escolha sua música e entre na fila.</p>
+    <label id="campoSala" hidden>Código que aparece na TV
+      <input id="codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" enterkeyhint="next">
+    </label>
+    <label>Seu nome
+      <input id="nome" type="text" autocomplete="given-name" maxlength="40" enterkeyhint="go">
+    </label>
+    <p id="erroEntrada" class="erro" role="alert"></p>
+    <button type="submit" class="forte">Entrar</button>
+  </form>
+</section>
+
+<div id="app" class="app" hidden>
+  <p id="faixa" class="faixa" role="status" hidden></p>
+  <main>
+    <section id="abaMusicas" aria-label="Músicas">
+      <div class="topo">
+        <div class="linha">
+          <h1>Karaokê</h1>
+          <button id="trocarNome" type="button" class="quem" aria-label="Trocar nome"></button>
+        </div>
+        <button id="instalar" type="button" class="instalar" hidden>Instalar o app do Karaokê</button>
+        <button id="bilhete" type="button" class="bilhete" hidden>
+          <strong id="bilheteNumero"></strong><span><b id="bilheteFrase"></b><small id="bilheteMusica"></small></span>
+        </button>
+        <label class="busca"><span class="oculto">Música, artista ou número</span>
+          <input id="busca" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Música, artista ou número">
+        </label>
+        <div id="generos" class="generos" role="group" aria-label="Gêneros"></div>
+      </div>
+      <ol id="lista" class="lista"></ol>
+      <div id="fora" class="fora" hidden></div>
+    </section>
+    <section id="abaFila" aria-label="Fila" hidden>
+      <div class="linha"><h1>Fila</h1></div>
+      <div id="agora" class="agora" hidden><small>Cantando agora</small><strong id="agoraCantor"></strong><span id="agoraMusica"></span></div>
+      <ol id="fila" class="fila"></ol>
+      <p id="filaVazia">Ninguém na fila. A próxima música pode ser a sua.</p>
+      <div id="conviteFila" class="convite"></div>
+    </section>
+  </main>
+  <nav>
+    <button id="irMusicas" type="button" aria-current="page">Músicas</button>
+    <button id="irFila" type="button">Fila <span id="filaTotal"></span></button>
+  </nav>
+</div>
+
+<dialog id="folha" aria-labelledby="folhaTitulo">
+  <div id="folhaPedido">
+    <h2 id="folhaTitulo"></h2>
+    <p id="folhaArtista"></p>
+    <p id="folhaErro" class="erro" role="alert"></p>
+    <button id="enviar" type="button" class="forte">Colocar na fila</button>
+    <button id="cancelar" type="button">Voltar</button>
+  </div>
+  <div id="folhaPronto" hidden>
+    <p id="prontoCima"></p>
+    <strong id="prontoNumero" class="gigante"></strong>
+    <p id="prontoBaixo"></p>
+    <div id="conviteFolha" class="convite"></div>
+    <button id="fechar" type="button">Continuar</button>
+  </div>
+</dialog>
+
+<dialog id="vez" class="vez" aria-labelledby="vezTitulo">
+  <h2 id="vezTitulo">É a sua vez!</h2>
+  <p id="vezMusica"></p>
+  <button id="vezFechar" type="button">Estou indo</button>
+</dialog>
+<script src="supabase.js"></script>
+<script src="canal.js"></script>
+<script src="catalogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "id": "/karaoke/",
+  "name": "Karaokê",
+  "short_name": "Karaokê",
+  "description": "Escolha sua música e entre na fila do karaokê.",
+  "lang": "pt-BR",
+  "start_url": "/karaoke/",
+  "scope": "/karaoke/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08090f",
+  "theme_color": "#08090f",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
